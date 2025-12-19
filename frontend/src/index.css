@@ -1,0 +1,4 @@
+/* src/index.css - REPLACE ENTIRE FILE WITH THIS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

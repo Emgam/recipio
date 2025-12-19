@@ -1,0 +1,22 @@
+# backend/requirements.txt - FREE HYBRID AI APPROACH
+
+# ========== CORE DJANGO ==========
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+django-rest-knox==4.2.0
+
+# ========== DATABASE ==========
+psycopg2-binary==2.9.7
+python-decouple==3.8
+dj-database-url==2.0.0  
+# ========== 100% FREE AI STACK ==========
+# 1. Core for calling your local Ollama LLM
+requests==2.32.3
+Pillow==10.0.1
+
+whitenoise==6.6.0
+# 4. FREE Caching (Highly Recommended)
+redis==5.0.1  # Cache AI responses to be faster and reduce load
+django-redis==5.4.0
+django-filter==22.1

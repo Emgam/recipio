@@ -1,0 +1,71 @@
+
+services:
+  db:
+    image: postgres:15
+    container_name: recipio_db
+    environment:
+      POSTGRES_DB: recipio_db
+      POSTGRES_USER: recipio_user
+      POSTGRES_PASSWORD: recipio_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U recipio_user -d recipio_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 1g
+
+  redis:
+    image: redis:7-alpine
+    container_name: recipio_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --maxmemory 512mb --maxmemory-policy allkeys-lru --appendonly yes
+    mem_limit: 512m
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: recipio_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    command: serve
+    restart: unless-stopped
+    mem_limit: 3g
+
+  backend:
+    build: ./backend
+    container_name: recipio_backend
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8001:8000"
+    environment:
+      DATABASE_URL: postgresql://recipio_user:recipio_password@db:5432/recipio_db
+      REDIS_URL: redis://redis:6379/1
+      SECRET_KEY: django-insecure-docker-setup-12345-change-in-production
+      DEBUG: "True"
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend,0.0.0.0
+      CORS_ALLOWED_ORIGINS: http://localhost:3001,http://localhost:3000,http://localhost:8001
+      OLLAMA_URL: http://ollama:11434/api/generate
+      PYTHONUNBUFFERED: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      ollama:
+        condition: service_started
+    mem_limit: 1g
+
+volumes:
+  postgres_data:
+  redis_data:
+  ollama_data:
